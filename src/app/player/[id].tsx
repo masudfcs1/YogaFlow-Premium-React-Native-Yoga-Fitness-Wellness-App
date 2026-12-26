@@ -251,7 +251,7 @@ export default function WorkoutPlayerScreen() {
           <Pressable
             onPress={handleBack}
             accessibilityLabel="Back"
-            style={[styles.backBtn, { backgroundColor: 'rgba(255,255,255,0.68)' }]}
+            style={[styles.backBtn, { backgroundColor: theme.mode === 'dark' ? 'rgba(21,30,25,0.78)' : 'rgba(255,255,255,0.72)' }]}
           >
             <ChevronLeft size={22} color={theme.colors.text} strokeWidth={2.3} />
           </Pressable>
@@ -319,7 +319,7 @@ export default function WorkoutPlayerScreen() {
                 showBlob={false}
                 showMat
               />
-              <View style={[styles.poseNamePill, { backgroundColor: 'rgba(255,255,255,0.88)' }]}>
+              <View style={[styles.poseNamePill, { backgroundColor: theme.mode === 'dark' ? 'rgba(21,30,25,0.9)' : 'rgba(255,255,255,0.9)' }]}>
                 <Text style={{ fontFamily: FontFamily.bold, fontSize: 13, color: theme.colors.primaryDark }}>
                   {inRest ? 'REST INTERVAL' : currentPose.name}
                 </Text>

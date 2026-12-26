@@ -127,7 +127,7 @@ export default function CommunityScreen() {
             </View>
           ) : null}
 
-          <View style={styles.actions}>
+          <View style={[styles.actions, { borderTopColor: theme.colors.border }]}>
             <Pressable
               onPress={() => dispatch(toggleLikePost(post.id))}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   notice: { padding: 10, borderRadius: Radius.md, marginBottom: 12 },
   postCard: { borderRadius: Radius.xl, padding: 14, borderWidth: 1, marginBottom: 12 },
   wkPill: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: Radius.md, marginTop: 10 },
-  actions: { flexDirection: 'row', gap: 20, marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#E5E8E0' },
+  actions: { flexDirection: 'row', gap: 20, marginTop: 12, paddingTop: 10, borderTopWidth: 1 },
   cmtBox: { borderRadius: Radius.md, padding: 8, marginTop: 6 },
   cmtInput: { flex: 1, height: 38, borderRadius: Radius.pill, paddingHorizontal: 12, fontFamily: FontFamily.medium, fontSize: 12.5 },
   cmtSend: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },

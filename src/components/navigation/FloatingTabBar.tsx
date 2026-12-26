@@ -6,6 +6,8 @@ type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tab
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { BarChart3, CalendarDays, Compass, User } from 'lucide-react-native';
+import { t } from '@/constants/i18n';
+import { useAppSelector } from '@/hooks/useAppStore';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { FontFamily, Radius, Shadows } from '@/theme/tokens';
 
@@ -39,15 +41,16 @@ export const FloatingTabBar: React.FC<TabBarProps> = ({
   insets,
 }) => {
   const theme = useAppTheme();
+  const lang = useAppSelector((s) => s.app.language);
   const safeInsets = useSafeAreaInsets();
   const bottomPad = Math.max(insets?.bottom ?? safeInsets.bottom, 12);
 
   const meta: Record<string, { label: string }> = {
-    index: { label: 'Home' },
-    explore: { label: 'Explore' },
-    plan: { label: 'My Plan' },
-    progress: { label: 'Progress' },
-    profile: { label: 'Profile' },
+    index: { label: t(lang, 'tabHome') },
+    explore: { label: t(lang, 'tabExplore') },
+    plan: { label: t(lang, 'tabPlan') },
+    progress: { label: t(lang, 'tabProgress') },
+    profile: { label: t(lang, 'tabProfile') },
   };
 
   return (

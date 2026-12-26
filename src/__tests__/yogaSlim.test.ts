@@ -30,6 +30,8 @@ import {
 import { YOGA_POSES } from '@/features/yoga-poses/data/poses';
 import { INSTRUCTORS } from '@/features/instructors/data/instructors';
 import { WORKOUT_CATEGORIES, WORKOUT_PROGRAMS } from '@/features/explore/data/workouts';
+import { saveSnapshotSync, loadSnapshotSync, clearAllLocalData } from '@/services/storage/localStorage';
+import { resolveInstructorGlbAsset } from '@/features/instructors/glbAssetRegistry';
 import type { WorkoutSession } from '@/types/domain';
 
 describe('Yoga Slim Domain Utilities & Engines', () => {
@@ -217,5 +219,24 @@ describe('Yoga Slim Domain Utilities & Engines', () => {
 
     state = fitnessReducer(state, addWaterMl({ amountMl: 500 }));
     expect(state.wellnessLogs[shiftDateKey(0)].waterMl).toBeGreaterThanOrEqual(500);
+  });
+
+  test('Local persistence envelope saves and restores cleanly', async () => {
+    const key = '@yoga_slim/test_v1';
+    const saved = saveSnapshotSync({ streak: 7, user: 'Elena' }, key);
+    expect(saved).toBe(true);
+    const loaded = loadSnapshotSync<{ streak: number; user: string }>(key);
+    expect(loaded?.data.streak).toBe(7);
+    expect(loaded?.data.user).toBe('Elena');
+    await clearAllLocalData(key);
+    expect(loadSnapshotSync(key)).toBeNull();
+  });
+
+  test('GLB asset registry maps all 18 animation clips when CDN URL is provided', () => {
+    const inst = { ...INSTRUCTORS[0], glbModelUrl: 'https://cdn.example.com/maya.glb' };
+    const desc = resolveInstructorGlbAsset(inst);
+    expect(desc).not.toBeNull();
+    expect(desc?.modelUrl).toBe('https://cdn.example.com/maya.glb');
+    expect(Object.keys(desc?.animationClips ?? {}).length).toBe(18);
   });
 });

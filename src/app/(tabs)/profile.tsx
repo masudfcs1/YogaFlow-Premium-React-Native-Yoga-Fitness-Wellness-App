@@ -88,18 +88,27 @@ export default function ProfileScreen() {
 
       {/* Mini Stats Row */}
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
-        <View style={[styles.statBox, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+        <Pressable
+          onPress={() => router.push('/(tabs)/progress')}
+          style={[styles.statBox, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
+        >
           <Text style={[styles.statVal, { color: theme.colors.text }]}>{sessions.length}</Text>
           <Text style={[styles.statLbl, { color: theme.colors.textMuted }]}>Sessions</Text>
-        </View>
-        <View style={[styles.statBox, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+        </Pressable>
+        <Pressable
+          onPress={() => router.push('/challenges')}
+          style={[styles.statBox, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
+        >
           <Text style={[styles.statVal, { color: theme.colors.text }]}>{streak.currentStreak}d</Text>
           <Text style={[styles.statLbl, { color: theme.colors.textMuted }]}>Streak</Text>
-        </View>
-        <View style={[styles.statBox, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+        </Pressable>
+        <Pressable
+          onPress={() => router.push({ pathname: '/(tabs)/explore', params: { filter: 'favorites' } })}
+          style={[styles.statBox, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
+        >
           <Text style={[styles.statVal, { color: theme.colors.text }]}>{favorites.length}</Text>
           <Text style={[styles.statLbl, { color: theme.colors.textMuted }]}>Saved</Text>
-        </View>
+        </Pressable>
       </View>
 
       {/* Subscription Upgrade Card */}

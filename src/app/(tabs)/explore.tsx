@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Box, Heart, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react-native';
 import { AppScreen, EmptyState, PillButton, SectionTitle } from '@/components/common/CommonUI';
 import { ProgramRowCard } from '@/components/cards/WellnessCards';
@@ -17,8 +17,15 @@ export default function ExploreScreen() {
   const favoriteIds = useAppSelector((s) => s.app.favoriteWorkoutIds);
   const tier = useAppSelector((s) => s.social.subscription.tier);
 
+  const params = useLocalSearchParams<{ filter?: string }>();
   const [query, setQuery] = React.useState('');
-  const [selectedCat, setSelectedCat] = React.useState<WorkoutCategory | 'all' | 'favorites'>('all');
+  const [selectedCat, setSelectedCat] = React.useState<WorkoutCategory | 'all' | 'favorites'>(
+    params.filter === 'favorites' ? 'favorites' : 'all'
+  );
+
+  React.useEffect(() => {
+    if (params.filter === 'favorites') setSelectedCat('favorites');
+  }, [params.filter]);
   const [difficulty, setDifficulty] = React.useState<DifficultyLevel | 'all'>('all');
   const [sortBy, setSortBy] = React.useState<SortMode>('popular');
   const [showFilters, setShowFilters] = React.useState(false);

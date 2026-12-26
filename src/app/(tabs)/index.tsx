@@ -35,12 +35,14 @@ import { useAppTheme } from '@/hooks/useAppTheme';
 import { addWaterMl, loadSamplePreviewData } from '@/store/slices/fitnessSlice';
 import { FontFamily, Radius, Shadows } from '@/theme/tokens';
 import { calculateStreak, getTodayKey, shiftDateKey } from '@/utils/fitness';
+import { t } from '@/constants/i18n';
 import { DAY_NAMES, formatGreeting, formatHeaderDate } from '@/utils/format';
 
 export default function HomeScreen() {
   const theme = useAppTheme();
   const dispatch = useAppDispatch();
   const user = useAppSelector((s) => s.app.user);
+  const lang = useAppSelector((s) => s.app.language);
   const offline = useAppSelector((s) => s.app.offlineSimulated);
   const followedIds = useAppSelector((s) => s.app.followedInstructorIds);
   const sessions = useAppSelector((s) => s.fitness.sessions);
@@ -108,7 +110,7 @@ export default function HomeScreen() {
               marginTop: 2,
             }}
           >
-            Your Summary
+            {t(lang, 'summaryTitle')}
           </Text>
         </View>
 
@@ -223,8 +225,8 @@ export default function HomeScreen() {
 
       {/* My activities matching screenshot */}
       <SectionTitle
-        title="My activities"
-        actionLabel="See all"
+        title={t(lang, 'myActivities')}
+        actionLabel={t(lang, 'seeAll')}
         onAction={() => router.push('/(tabs)/explore')}
       />
       <ActivityCard
