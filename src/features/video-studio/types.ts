@@ -2,6 +2,8 @@ import type { AmbientSoundId, PoseId } from '@/types/domain';
 
 export type VideoAspectRatio = '9:16' | '16:9' | '1:1' | '4:5';
 export type TransitionType = 'none' | 'crossfade' | 'soft_dip' | 'sage_wash' | 'zoom_smooth';
+export type MotionPreset = 'none' | 'ken_burns_in' | 'ken_burns_out' | 'pan_lr' | 'breath_pulse';
+export type SpeedRampCurve = 'constant' | 'ease_in' | 'ease_out' | 'pulse_slowmo';
 export type ColorPresetId =
   | 'natural'
   | 'sage_calm'
@@ -22,6 +24,8 @@ export interface VideoClip {
   trimInSec: number;
   trimOutSec: number;
   speed: number; // 0.25 .. 4
+  speedRamp?: SpeedRampCurve;
+  motionPreset?: MotionPreset;
   volume: number; // 0 .. 1
   transitionIn: TransitionType;
 }
@@ -49,6 +53,7 @@ export interface AudioTrackConfig {
 
 export interface ColorGrading {
   presetId: ColorPresetId;
+  intensity?: number; // 0 .. 1 blend factor
   brightness: number; // -0.4 .. +0.4
   contrast: number; // -0.4 .. +0.4
   saturation: number; // -1 .. +1
@@ -70,5 +75,7 @@ export interface VideoProject {
   showTimerHud: boolean;
   showPoseHud: boolean;
   showWatermark: boolean;
+  showGrid?: boolean;
+  showPipGuide?: boolean;
   updatedAt: string;
 }

@@ -67,9 +67,9 @@ export const BotanicalBackdrop: React.FC<{ intensity?: 'subtle' | 'hero' }> = ({
         />
         <Path
           d="M28,392 C58,368 82,356 102,351"
-          stroke={theme.colors.background}
-          strokeWidth={1.2}
-          opacity={0.5}
+          stroke="#FFFFFF"
+          strokeWidth={1.1}
+          opacity={0.42}
         />
         <Path
           d="M342,455 C322,418 334,382 358,378 C374,408 366,438 342,455 Z"

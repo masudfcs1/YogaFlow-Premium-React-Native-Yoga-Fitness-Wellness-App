@@ -325,7 +325,9 @@ export default function WorkoutPlayerScreen() {
                   {inRest ? 'REST INTERVAL' : currentPose.name}
                 </Text>
                 <Text style={{ fontFamily: FontFamily.medium, fontSize: 11, color: theme.colors.textMuted }}>
-                  {inRest ? `Next: ${nextPose?.name ?? 'Complete'}` : `${currentPose.sanskritName} · ${secondsLeft}s`}
+                  {inRest
+                    ? `Next: ${nextPose?.name ?? 'Complete'}`
+                    : `${currentPose.sanskritName} · ${secondsLeft}s · ${Math.floor(elapsedSec / 4) % 2 === 0 ? 'Inhale deeply' : 'Exhale softly'}`}
                 </Text>
               </View>
             </View>

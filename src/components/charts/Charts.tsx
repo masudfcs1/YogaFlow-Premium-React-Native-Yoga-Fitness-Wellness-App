@@ -11,8 +11,9 @@ export const ProgressRing: React.FC<{
   color?: string;
   trackColor?: string;
   label?: string;
+  labelColor?: string;
   sublabel?: string;
-}> = ({ progress, size = 76, strokeWidth = 7, color, trackColor, label, sublabel }) => {
+}> = ({ progress, size = 76, strokeWidth = 7, color, trackColor, label, labelColor, sublabel }) => {
   const theme = useAppTheme();
   const clamped = Math.max(0, Math.min(1, progress));
   const r = (size - strokeWidth) / 2;
@@ -42,7 +43,7 @@ export const ProgressRing: React.FC<{
           style={{
             fontFamily: FontFamily.bold,
             fontSize: Math.round(size * 0.22),
-            color: theme.colors.text,
+            color: labelColor ?? theme.colors.text,
             fontVariant: ['tabular-nums'],
           }}
         >

@@ -48,19 +48,27 @@ import {
   ASPECT_RATIOS,
   buildCssFilter,
   buildEdlJson,
+  buildSrtCaptions,
   COLOR_PRESETS,
+  computeMotionTransform,
+  computeRampedStepDelta,
   createProjectFromWorkout,
   createSampleYogaReelProject,
+  estimateExportSizeMb,
   getActiveClipAtTime,
   getClipEffectiveDuration,
   getProjectTotalDuration,
+  MOTION_PRESETS,
   reorderClips,
+  SPEED_RAMP_CURVES,
   splitClipAtTime,
   STUDIO_SPEEDS,
   TRANSITION_OPTIONS,
 } from '@/features/video-studio/presets';
 import type {
   ColorGrading,
+  MotionPreset,
+  SpeedRampCurve,
   TextOverlay,
   TransitionType,
   VideoAspectRatio,
@@ -150,12 +158,16 @@ export default function VideoStudioScreen() {
     if (playhead > totalDuration) setPlayhead(0);
   }, [totalDuration, playhead]);
 
-  // Playback ticker
+  // Playback ticker (supports real-time speed-ramp curves!)
   React.useEffect(() => {
     if (!playing) return;
     const id = setInterval(() => {
       setPlayhead((prev) => {
-        const next = prev + 0.1;
+        const meta = getActiveClipAtTime(project, prev);
+        const eff = meta.clip ? getClipEffectiveDuration(meta.clip) : 1;
+        const localPct = meta.localSec / Math.max(0.1, eff);
+        const ramp = computeRampedStepDelta(meta.clip?.speedRamp, localPct);
+        const next = prev + 0.1 * ramp;
         if (next >= totalDuration) {
           if (loop) return 0;
           setPlaying(false);
@@ -165,7 +177,7 @@ export default function VideoStudioScreen() {
       });
     }, 100);
     return () => clearInterval(id);
-  }, [playing, totalDuration, loop]);
+  }, [playing, totalDuration, loop, project]);
 
   // Live ambient preview sound when playing
   React.useEffect(() => {
@@ -380,13 +392,27 @@ export default function VideoStudioScreen() {
     }
   };
 
+  const handleExportSrt = async () => {
+    const srt = buildSrtCaptions(project);
+    const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const res = await exportTextFile(`${slug}-captions.srt`, srt, 'text/plain');
+    setStatusMsg(res.message);
+  };
+
   // Transition opacity envelope during first 0.6s of each clip
   const inTrans = activeMeta.localSec < 0.55 && activeClip?.transitionIn !== 'none';
   const transProgress = inTrans ? Math.min(1, activeMeta.localSec / 0.55) : 1;
+  const activeClipEff = activeClip ? getClipEffectiveDuration(activeClip) : 1;
+  const localClipPct = Math.min(1, activeMeta.localSec / Math.max(0.1, activeClipEff));
+  const motion = computeMotionTransform(activeClip?.motionPreset, localClipPct);
+  const nextClip = project.clips[activeMeta.clipIndex + 1];
   const activePreset = COLOR_PRESETS.find((p) => p.id === project.grading.presetId) ?? COLOR_PRESETS[0];
+  const filterStrength = project.grading.intensity ?? 1;
+  const estMb = estimateExportSizeMb(project);
+  const playheadPct = Math.max(0, Math.min(100, (playhead / totalDuration) * 100));
   const aspectSpec = ASPECT_RATIOS.find((a) => a.id === project.aspectRatio) ?? ASPECT_RATIOS[0];
-  const previewHeight = 250;
-  const previewWidth = Math.min(340, Math.round(previewHeight * aspectSpec.ratio));
+  const previewHeight = 258;
+  const previewWidth = Math.min(340, Math.max(176, Math.round(previewHeight * aspectSpec.ratio)));
   const activeOverlays = project.overlays.filter((ov) => playhead >= ov.startSec && playhead <= ov.endSec);
 
   const gradingKeys: Array<{ key: keyof Omit<ColorGrading, 'presetId'>; label: string; min: number; max: number; step: number }> = [
@@ -464,10 +490,12 @@ export default function VideoStudioScreen() {
                 transform: [
                   {
                     scale:
-                      activeClip?.transitionIn === 'zoom_smooth' && inTrans
+                      motion.scale *
+                      (activeClip?.transitionIn === 'zoom_smooth' && inTrans
                         ? 0.9 + transProgress * 0.1
-                        : 1,
+                        : 1),
                   },
+                  { translateX: motion.translateX },
                 ],
                 opacity:
                   activeClip?.transitionIn === 'crossfade' && inTrans
@@ -515,7 +543,53 @@ export default function VideoStudioScreen() {
 
             {/* Color Grade Tint / Fade / Vignette Layers */}
             {activePreset.tint !== 'transparent' ? (
-              <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: activePreset.tint }]} />
+              <View
+                pointerEvents="none"
+                style={[
+                  StyleSheet.absoluteFill,
+                  { backgroundColor: activePreset.tint, opacity: filterStrength },
+                ]}
+              />
+            ) : null}
+            {/* Rule-of-Thirds 3x3 Composition Grid */}
+            {project.showGrid ? (
+              <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+                <View style={{ position: 'absolute', left: '33.3%', top: 0, bottom: 0, width: 1, backgroundColor: 'rgba(255,255,255,0.28)' }} />
+                <View style={{ position: 'absolute', left: '66.6%', top: 0, bottom: 0, width: 1, backgroundColor: 'rgba(255,255,255,0.28)' }} />
+                <View style={{ position: 'absolute', top: '33.3%', left: 0, right: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.28)' }} />
+                <View style={{ position: 'absolute', top: '66.6%', left: 0, right: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.28)' }} />
+              </View>
+            ) : null}
+            {/* Picture-in-Picture Next Pose Guide */}
+            {project.showPipGuide && nextClip ? (
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  right: 8,
+                  bottom: 24,
+                  width: 54,
+                  height: 60,
+                  borderRadius: 10,
+                  backgroundColor: 'rgba(255,255,255,0.9)',
+                  borderWidth: 1.5,
+                  borderColor: LIME,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  overflow: 'hidden',
+                }}
+              >
+                <YogaPoseIllustration
+                  poseId={nextClip.poseId}
+                  instructorId={nextClip.instructorId}
+                  width={48}
+                  height={48}
+                  showBlob={false}
+                />
+                <Text style={{ fontSize: 6.5, fontFamily: FontFamily.bold, color: FOREST, marginTop: -6 }}>
+                  NEXT
+                </Text>
+              </View>
             ) : null}
             {project.grading.fade > 0 ? (
               <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: `rgba(244,247,240,${project.grading.fade * 0.55})` }]} />
@@ -543,16 +617,35 @@ export default function VideoStudioScreen() {
               />
             ) : null}
 
-            {/* HUD Overlays */}
-            {project.showPoseHud && activeClip ? (
-              <View style={styles.poseHudBadge}>
-                <Text style={styles.poseHudTxt}>{activeClip.title}</Text>
-              </View>
-            ) : null}
-
-            {project.showTimerHud ? (
-              <View style={styles.timerHudBadge}>
-                <Text style={styles.timerHudTxt}>{formatTimecode(playhead)}</Text>
+            {/* HUD Overlays (clean flex header — zero badge collision!) */}
+            {(project.showPoseHud || project.showTimerHud) ? (
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  top: 7,
+                  left: 7,
+                  right: 7,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 6,
+                }}
+              >
+                {project.showPoseHud && activeClip ? (
+                  <View style={[styles.poseHudBadge, { flexShrink: 1 }]}>
+                    <Text numberOfLines={1} style={styles.poseHudTxt}>
+                      {activeClip.title}
+                    </Text>
+                  </View>
+                ) : (
+                  <View />
+                )}
+                {project.showTimerHud ? (
+                  <View style={styles.timerHudBadge}>
+                    <Text style={styles.timerHudTxt}>{formatTimecode(playhead)}</Text>
+                  </View>
+                ) : null}
               </View>
             ) : null}
 
@@ -564,7 +657,7 @@ export default function VideoStudioScreen() {
                 style={[
                   styles.ovWrap,
                   ov.position === 'top'
-                    ? { top: 28 }
+                    ? { top: 36 }
                     : ov.position === 'center'
                       ? { top: '44%' }
                       : { bottom: 28 },
@@ -620,6 +713,22 @@ export default function VideoStudioScreen() {
           <Pressable onPress={() => setLoop((l) => !l)} style={[styles.tBtn, loop && { backgroundColor: '#253A2D' }]}>
             <Repeat size={14} color={loop ? LIME : MUTED} />
           </Pressable>
+        </View>
+
+        {/* Interactive Scrub Progress Bar */}
+        <View style={{ paddingHorizontal: 14, paddingTop: 6, backgroundColor: '#111914' }}>
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: '#24322A', overflow: 'hidden' }}>
+            <View style={{ height: '100%', width: `${playheadPct}%`, backgroundColor: LIME, borderRadius: 3 }} />
+          </View>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+            {[0, 0.25, 0.5, 0.75, 1].map((frac) => (
+              <Pressable key={frac} onPress={() => setPlayhead(frac * totalDuration)} hitSlop={6}>
+                <Text style={{ fontFamily: FontFamily.medium, fontSize: 9, color: MUTED, fontVariant: ['tabular-nums'] }}>
+                  {formatTimecode(frac * totalDuration)}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
         </View>
 
         {/* Multi-Track Timeline */}
@@ -781,7 +890,7 @@ export default function VideoStudioScreen() {
                     </View>
                   </View>
 
-                  <Text style={[styles.panelLbl, { marginTop: 10, marginBottom: 6 }]}>Speed ({activeClip.speed}x)</Text>
+                  <Text style={[styles.panelLbl, { marginTop: 10, marginBottom: 6 }]}>Speed ({activeClip.speed}x) & Ramp Curve</Text>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                     {STUDIO_SPEEDS.map((sp) => (
                       <Pressable
@@ -796,6 +905,20 @@ export default function VideoStudioScreen() {
                       </Pressable>
                     ))}
                   </ScrollView>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                    {SPEED_RAMP_CURVES.map((rc) => (
+                      <Pressable
+                        key={rc.id}
+                        onPress={() => commitClip(activeClip.id, { speedRamp: rc.id as SpeedRampCurve })}
+                        style={[
+                          styles.pillOpt,
+                          (activeClip.speedRamp ?? 'constant') === rc.id && { backgroundColor: SAGE },
+                        ]}
+                      >
+                        <Text style={styles.pillOptTxt}>{rc.label}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
                 </View>
               ) : null}
             </View>
@@ -820,8 +943,42 @@ export default function VideoStudioScreen() {
               </ScrollView>
 
               <View style={styles.panelBox}>
+                <View style={styles.stepperLine}>
+                  <Text style={styles.panelLbl}>LUT Intensity</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                    <Pressable
+                      onPress={() =>
+                        commit({
+                          grading: {
+                            ...project.grading,
+                            intensity: Math.max(0, Number(((project.grading.intensity ?? 1) - 0.1).toFixed(1))),
+                          },
+                        })
+                      }
+                      style={styles.smBtn}
+                    >
+                      <Minus size={12} color={TXT} />
+                    </Pressable>
+                    <Text style={[styles.monoVal, { minWidth: 44, textAlign: 'center' }]}>
+                      {Math.round((project.grading.intensity ?? 1) * 100)}%
+                    </Text>
+                    <Pressable
+                      onPress={() =>
+                        commit({
+                          grading: {
+                            ...project.grading,
+                            intensity: Math.min(1, Number(((project.grading.intensity ?? 1) + 0.1).toFixed(1))),
+                          },
+                        })
+                      }
+                      style={styles.smBtn}
+                    >
+                      <Plus size={12} color={TXT} />
+                    </Pressable>
+                  </View>
+                </View>
                 {gradingKeys.map((gk) => {
-                  const val = project.grading[gk.key];
+                  const val = project.grading[gk.key] ?? 0;
                   return (
                     <View key={gk.key} style={styles.stepperLine}>
                       <Text style={styles.panelLbl}>{gk.label}</Text>
@@ -1008,6 +1165,47 @@ export default function VideoStudioScreen() {
               </View>
 
               <View style={styles.panelBox}>
+                <Text style={styles.panelTitle}>Clip Motion & Keyframe Preset</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                  {MOTION_PRESETS.map((mp) => (
+                    <Pressable
+                      key={mp.id}
+                      onPress={() => {
+                        if (!activeClip) return;
+                        commitClip(activeClip.id, { motionPreset: mp.id as MotionPreset });
+                      }}
+                      style={[
+                        styles.pillOpt,
+                        (activeClip?.motionPreset ?? 'none') === mp.id && { backgroundColor: SAGE },
+                      ]}
+                    >
+                      <Text style={styles.pillOptTxt}>{mp.label}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+
+              <View style={styles.panelBox}>
+                <View style={styles.switchRow}>
+                  <Text style={styles.panelLbl}>Rule-of-Thirds Grid (3×3)</Text>
+                  <Switch
+                    value={Boolean(project.showGrid)}
+                    onValueChange={(v) => {
+                      commit({ showGrid: v });
+                    }}
+                    trackColor={{ false: BORDER, true: SAGE }}
+                  />
+                </View>
+                <View style={styles.switchRow}>
+                  <Text style={styles.panelLbl}>PiP Next-Pose Reference</Text>
+                  <Switch
+                    value={Boolean(project.showPipGuide)}
+                    onValueChange={(v) => {
+                      commit({ showPipGuide: v });
+                    }}
+                    trackColor={{ false: BORDER, true: SAGE }}
+                  />
+                </View>
                 <View style={styles.switchRow}>
                   <Text style={styles.panelLbl}>Countdown Timer HUD</Text>
                   <Switch
@@ -1121,10 +1319,21 @@ export default function VideoStudioScreen() {
                 </Text>
               </Pressable>
 
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 }}>
+                <Text style={styles.clipMeta}>
+                  {project.clips.length} clips · {project.overlays.length} overlays · {formatTimecode(totalDuration)}
+                </Text>
+                <Text style={[styles.monoVal, { fontSize: 11 }]}>~{estMb} MB est.</Text>
+              </View>
+
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <Pressable onPress={() => void handleExportEdl()} style={[styles.actionChip, { flex: 1, justifyContent: 'center' }]}>
                   <Layers size={13} color={TXT} />
-                  <Text style={styles.actionChipTxt}>Export EDL JSON</Text>
+                  <Text style={styles.actionChipTxt}>EDL JSON</Text>
+                </Pressable>
+                <Pressable onPress={() => void handleExportSrt()} style={[styles.actionChip, { flex: 1, justifyContent: 'center' }]}>
+                  <Type size={13} color={TXT} />
+                  <Text style={styles.actionChipTxt}>SRT Captions</Text>
                 </Pressable>
                 <Pressable
                   onPress={() =>
@@ -1132,10 +1341,9 @@ export default function VideoStudioScreen() {
                       message: `Edited "${project.name}" (${project.aspectRatio}, ${formatTimecode(totalDuration)}) in Yoga Slim Pro Studio!`,
                     })
                   }
-                  style={[styles.actionChip, { flex: 1, justifyContent: 'center' }]}
-                >
+                  style={[styles.actionChip, { flex: 1, justifyContent: 'center' }]}>
                   <Sparkles size={13} color={TXT} />
-                  <Text style={styles.actionChipTxt}>Share Caption</Text>
+                  <Text style={styles.actionChipTxt}>Share</Text>
                 </Pressable>
               </View>
             </View>
@@ -1334,25 +1542,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   poseHudBadge: {
-    position: 'absolute',
-    top: 8,
-    left: 8,
-    backgroundColor: 'rgba(15,42,30,0.75)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: Radius.pill,
-  },
-  poseHudTxt: { fontFamily: FontFamily.bold, fontSize: 9.5, color: '#FFFFFF' },
-  timerHudBadge: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    backgroundColor: 'rgba(15,42,30,0.75)',
+    backgroundColor: 'rgba(15,42,30,0.8)',
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: Radius.pill,
   },
-  timerHudTxt: { fontFamily: FontFamily.bold, fontSize: 9.5, color: LIME, fontVariant: ['tabular-nums'] },
+  poseHudTxt: { fontFamily: FontFamily.bold, fontSize: 9, color: '#FFFFFF' },
+  timerHudBadge: {
+    backgroundColor: 'rgba(15,42,30,0.8)',
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: Radius.pill,
+  },
+  timerHudTxt: { fontFamily: FontFamily.bold, fontSize: 9, color: LIME, fontVariant: ['tabular-nums'] },
   ovWrap: { position: 'absolute', left: 10, right: 10, alignItems: 'center' },
   watermarkTxt: {
     position: 'absolute',

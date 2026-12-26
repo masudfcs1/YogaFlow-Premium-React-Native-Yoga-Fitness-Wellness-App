@@ -34,7 +34,11 @@ import { saveSnapshotSync, loadSnapshotSync, clearAllLocalData } from '@/service
 import { resolveInstructorGlbAsset } from '@/features/instructors/glbAssetRegistry';
 import {
   buildEdlJson,
+  buildSrtCaptions,
+  computeMotionTransform,
+  computeRampedStepDelta,
   createSampleYogaReelProject,
+  estimateExportSizeMb,
   getActiveClipAtTime,
   getProjectTotalDuration,
   reorderClips,
@@ -273,6 +277,13 @@ describe('Yoga Slim Domain Utilities & Engines', () => {
     const edl = JSON.parse(buildEdlJson(project));
     expect(edl.format).toBe('yoga-slim-pro-edl-v1');
     expect(edl.timeline.length).toBe(project.clips.length);
+
+    const srt = buildSrtCaptions(project);
+    expect(srt).toContain('00:00:00,000 -->');
+    expect(srt).toContain('Tree Balance Intro');
+    expect(estimateExportSizeMb(project)).toBeGreaterThan(1);
+    expect(computeMotionTransform('ken_burns_in', 1).scale).toBeGreaterThan(1.1);
+    expect(computeRampedStepDelta('pulse_slowmo', 0.5)).toBeLessThan(1);
   });
 
   test('Video Studio Redux slice supports undo, redo, and draft duplication', () => {

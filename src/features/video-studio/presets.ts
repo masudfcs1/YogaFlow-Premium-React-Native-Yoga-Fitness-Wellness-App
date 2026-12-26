@@ -4,11 +4,28 @@ import { createId } from '@/utils/id';
 import type {
   ColorGrading,
   ColorPresetId,
+  MotionPreset,
+  SpeedRampCurve,
   TransitionType,
   VideoAspectRatio,
   VideoClip,
   VideoProject,
 } from './types';
+
+export const MOTION_PRESETS: Array<{ id: MotionPreset; label: string }> = [
+  { id: 'none', label: 'Static' },
+  { id: 'ken_burns_in', label: 'Zoom In' },
+  { id: 'ken_burns_out', label: 'Zoom Out' },
+  { id: 'pan_lr', label: 'Pan L→R' },
+  { id: 'breath_pulse', label: 'Breath' },
+];
+
+export const SPEED_RAMP_CURVES: Array<{ id: SpeedRampCurve; label: string }> = [
+  { id: 'constant', label: 'Linear' },
+  { id: 'ease_in', label: 'Ease In' },
+  { id: 'ease_out', label: 'Ease Out' },
+  { id: 'pulse_slowmo', label: 'Slow-Mo Dip' },
+];
 
 export const ASPECT_RATIOS: Array<{ id: VideoAspectRatio; label: string; sub: string; ratio: number }> = [
   { id: '9:16', label: '9:16', sub: 'Reels / TikTok', ratio: 9 / 16 },
@@ -45,8 +62,8 @@ export const COLOR_PRESETS: Array<{
     id: 'sage_calm',
     label: 'Sage Calm',
     swatch: '#9FB68F',
-    tint: 'rgba(94, 124, 75, 0.14)',
-    grading: { presetId: 'sage_calm', brightness: 0.04, contrast: -0.05, saturation: -0.18, warmth: -0.08, fade: 0.1, vignette: 0.18 },
+    tint: 'rgba(130, 165, 108, 0.08)',
+    grading: { presetId: 'sage_calm', intensity: 0.75, brightness: 0.06, contrast: 0.06, saturation: -0.05, warmth: 0.0, fade: 0.0, vignette: 0.08 },
   },
   {
     id: 'warm_cream',
@@ -353,10 +370,84 @@ export function buildEdlJson(project: VideoProject): string {
 }
 
 export function buildCssFilter(g: ColorGrading): string {
-  const b = (1 + g.brightness).toFixed(2);
-  const c = (1 + g.contrast).toFixed(2);
-  const s = Math.max(0, 1 + g.saturation).toFixed(2);
-  const sep = Math.max(0, g.warmth * 0.65).toFixed(2);
-  const hue = g.warmth < 0 ? `${Math.round(g.warmth * 40)}deg` : '0deg';
+  const k = Math.max(0, Math.min(1, g.intensity ?? 1));
+  const b = (1 + g.brightness * k).toFixed(2);
+  const c = (1 + g.contrast * k).toFixed(2);
+  const s = Math.max(0, 1 + g.saturation * k).toFixed(2);
+  const sep = Math.max(0, g.warmth * 0.65 * k).toFixed(2);
+  const hue = g.warmth < 0 ? `${Math.round(g.warmth * 40 * k)}deg` : '0deg';
   return `brightness(${b}) contrast(${c}) saturate(${s}) sepia(${sep}) hue-rotate(${hue})`;
+}
+
+export function estimateExportSizeMb(project: VideoProject): number {
+  const totalSec = getProjectTotalDuration(project);
+  const baseMbps = project.resolution === '4k' ? 18 : project.resolution === '1080p' ? 8 : 4;
+  const fpsFactor = project.fps === 60 ? 1.45 : project.fps === 24 ? 0.85 : 1.0;
+  return Math.max(0.2, Number(((totalSec * baseMbps * fpsFactor) / 8).toFixed(1)));
+}
+
+function toSrtTimestamp(sec: number): string {
+  const safe = Math.max(0, sec);
+  const h = Math.floor(safe / 3600);
+  const m = Math.floor((safe % 3600) / 60);
+  const s = Math.floor(safe % 60);
+  const ms = Math.round((safe - Math.floor(safe)) * 1000);
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+}
+
+export function buildSrtCaptions(project: VideoProject): string {
+  const blocks: string[] = [];
+  let idx = 1;
+  // Add pose cue segments automatically
+  let cursor = 0;
+  for (const clip of project.clips) {
+    const dur = getClipEffectiveDuration(clip);
+    const cue = POSE_BY_ID[clip.poseId]?.breathingCue;
+    const text = cue ? `${clip.title} — ${cue}` : clip.title;
+    blocks.push(`${idx}\n${toSrtTimestamp(cursor)} --> ${toSrtTimestamp(cursor + dur)}\n${text}`);
+    cursor += dur;
+    idx++;
+  }
+  // Append custom text overlays
+  for (const ov of project.overlays) {
+    blocks.push(`${idx}\n${toSrtTimestamp(ov.startSec)} --> ${toSrtTimestamp(ov.endSec)}\n${ov.text}`);
+    idx++;
+  }
+  return blocks.join('\n\n') + '\n';
+}
+
+export function computeMotionTransform(
+  preset: MotionPreset | undefined,
+  localProgress: number
+): { scale: number; translateX: number } {
+  const p = Math.max(0, Math.min(1, localProgress));
+  switch (preset) {
+    case 'ken_burns_in':
+      return { scale: 1 + p * 0.14, translateX: 0 };
+    case 'ken_burns_out':
+      return { scale: 1.14 - p * 0.14, translateX: 0 };
+    case 'pan_lr':
+      return { scale: 1.08, translateX: (p - 0.5) * 18 };
+    case 'breath_pulse':
+      return { scale: 1 + Math.sin(p * Math.PI * 2) * 0.045, translateX: 0 };
+    default:
+      return { scale: 1, translateX: 0 };
+  }
+}
+
+export function computeRampedStepDelta(
+  curve: SpeedRampCurve | undefined,
+  localProgress: number
+): number {
+  const p = Math.max(0, Math.min(1, localProgress));
+  switch (curve) {
+    case 'ease_in':
+      return 0.55 + p * 0.9;
+    case 'ease_out':
+      return 1.45 - p * 0.9;
+    case 'pulse_slowmo':
+      return p > 0.3 && p < 0.7 ? 0.55 : 1.3;
+    default:
+      return 1;
+  }
 }

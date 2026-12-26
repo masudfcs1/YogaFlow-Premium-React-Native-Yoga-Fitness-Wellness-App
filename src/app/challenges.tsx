@@ -78,6 +78,7 @@ export default function ChallengesScreen() {
           color="#D4E3C2"
           trackColor="rgba(255,255,255,0.18)"
           label={`Lv ${xpInfo.level}`}
+          labelColor="#FFFFFF"
         />
         <View style={{ flex: 1, marginLeft: 16 }}>
           <Text style={{ fontFamily: FontFamily.bold, fontSize: 11, color: '#D4E3C2', letterSpacing: 0.6 }}>

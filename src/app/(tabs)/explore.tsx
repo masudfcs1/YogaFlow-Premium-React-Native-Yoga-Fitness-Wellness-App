@@ -56,8 +56,8 @@ export default function ExploreScreen() {
   return (
     <AppScreen padBottomTab>
       <View style={styles.header}>
-        <View>
-          <Text style={{ fontFamily: FontFamily.extraBold, fontSize: 28, color: theme.colors.text, letterSpacing: -0.7 }}>
+        <View style={{ flex: 1, paddingRight: 8 }}>
+          <Text style={{ fontFamily: FontFamily.extraBold, fontSize: 26, color: theme.colors.text, letterSpacing: -0.7 }}>
             Explore Library
           </Text>
           <Text style={{ fontFamily: FontFamily.medium, fontSize: 13, color: theme.colors.textMuted }}>

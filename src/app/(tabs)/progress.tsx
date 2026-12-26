@@ -75,6 +75,15 @@ export default function ProgressScreen() {
 
   const latestWeight = weights.length ? weights[weights.length - 1].weightKg : user.weightKg;
   const bmi = calculateBmi(user.heightCm, latestWeight);
+  const last7Min = Math.round(
+    sessions.filter((s) => s.dateKey >= shiftDateKey(-6)).reduce((sum, s) => sum + s.durationSec, 0) / 60
+  );
+  const prev7Min = Math.round(
+    sessions
+      .filter((s) => s.dateKey >= shiftDateKey(-13) && s.dateKey <= shiftDateKey(-7))
+      .reduce((sum, s) => sum + s.durationSec, 0) / 60
+  );
+  const weekDeltaMin = last7Min - prev7Min;
 
   // Bar chart data (last 7 days or buckets)
   const barData = React.useMemo(() => {
@@ -247,7 +256,9 @@ export default function ProgressScreen() {
             Workout Minutes
           </Text>
           <Text style={{ fontFamily: FontFamily.semiBold, fontSize: 11.5, color: theme.colors.primary }}>
-            {range.toUpperCase()} VIEW
+            {range === 'week' && (last7Min > 0 || prev7Min > 0)
+              ? `${weekDeltaMin >= 0 ? '+' : ''}${weekDeltaMin}m vs prev wk`
+              : `${range.toUpperCase()} VIEW`}
           </Text>
         </View>
         <AnimatedBarChart data={barData} unit="m" />
