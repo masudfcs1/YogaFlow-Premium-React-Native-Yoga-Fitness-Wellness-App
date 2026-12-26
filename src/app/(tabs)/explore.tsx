@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Box, Heart, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react-native';
+import { Box, Film, Heart, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react-native';
 import { AppScreen, EmptyState, PillButton, SectionTitle } from '@/components/common/CommonUI';
 import { ProgramRowCard } from '@/components/cards/WellnessCards';
 import { WORKOUT_CATEGORIES, WORKOUT_PROGRAMS } from '@/features/explore/data/workouts';
@@ -64,15 +64,25 @@ export default function ExploreScreen() {
             {WORKOUT_CATEGORIES.length} categories · {WORKOUT_PROGRAMS.length} guided programs
           </Text>
         </View>
-        <Pressable
-          onPress={() => router.push('/poses')}
-          style={[styles.poseBtn, { backgroundColor: theme.colors.primarySoft }]}
-        >
-          <Box size={15} color={theme.colors.primaryDark} />
-          <Text style={{ fontFamily: FontFamily.bold, fontSize: 12, color: theme.colors.primaryDark }}>
-            3D Poses
-          </Text>
-        </Pressable>
+        <View style={{ flexDirection: 'row', gap: 6 }}>
+          <Pressable
+            onPress={() => router.push('/video-studio')}
+            style={[styles.poseBtn, { backgroundColor: theme.colors.surfaceForest }]}
+            accessibilityLabel="Open Pro Video Studio"
+          >
+            <Film size={15} color="#D4E3C2" />
+            <Text style={{ fontFamily: FontFamily.bold, fontSize: 12, color: '#D4E3C2' }}>Studio</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => router.push('/poses')}
+            style={[styles.poseBtn, { backgroundColor: theme.colors.primarySoft }]}
+          >
+            <Box size={15} color={theme.colors.primaryDark} />
+            <Text style={{ fontFamily: FontFamily.bold, fontSize: 12, color: theme.colors.primaryDark }}>
+              3D Poses
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       {/* Search Bar */}

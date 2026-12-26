@@ -7,6 +7,7 @@ import {
   Box,
   ChevronLeft,
   Clock,
+  Film,
   Heart,
   Music,
   Pause,
@@ -584,6 +585,19 @@ export default function WorkoutPlayerScreen() {
 
               <View style={{ gap: 10 }}>
                 <PillButton label="Save Workout & View Analytics" variant="forest" size="lg" fullWidth onPress={handleSaveAndFinish} />
+                <PillButton
+                  label="Create Reel in Pro Studio"
+                  variant="lime"
+                  fullWidth
+                  leftIcon={<Film size={15} color={theme.colors.textOnLime} />}
+                  onPress={() => {
+                    setCompleted(false);
+                    router.push({
+                      pathname: '/video-studio',
+                      params: { workoutId: workout.id, kcal: String(burnedKcal) },
+                    });
+                  }}
+                />
                 <PillButton
                   label="Share Summary"
                   variant="outline"

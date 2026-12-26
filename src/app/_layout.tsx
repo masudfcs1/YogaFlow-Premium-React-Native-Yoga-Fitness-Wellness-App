@@ -64,6 +64,7 @@ const NavigationShell: React.FC = () => {
         <Stack.Screen name="notifications" />
         <Stack.Screen name="subscriptions" />
         <Stack.Screen name="settings/index" />
+        <Stack.Screen name="video-studio" options={{ animation: 'fade_from_bottom' }} />
       </Stack>
     </>
   );

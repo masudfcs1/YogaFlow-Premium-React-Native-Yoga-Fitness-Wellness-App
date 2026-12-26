@@ -5,6 +5,7 @@ import {
   Bell,
   Box,
   Droplets,
+  Film,
   Flame,
   HeartPulse,
   Play,
@@ -288,6 +289,34 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
+      {/* Pro Video Studio Feature Banner */}
+      <Pressable
+        onPress={() => router.push('/video-studio')}
+        style={[
+          styles.studioBanner,
+          { backgroundColor: theme.colors.surfaceForestDeep },
+          Shadows.soft,
+        ]}
+      >
+        <View style={[styles.studioIcon, { backgroundColor: 'rgba(212,227,194,0.16)' }]}>
+          <Film size={20} color="#D4E3C2" />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontFamily: FontFamily.bold, fontSize: 10.5, color: '#D4E3C2', letterSpacing: 0.9 }}>
+            PRO VIDEO STUDIO
+          </Text>
+          <Text style={{ fontFamily: FontFamily.bold, fontSize: 15, color: '#FFFFFF', marginTop: 1 }}>
+            Edit Yoga Reels & Flow Clips
+          </Text>
+          <Text style={{ fontFamily: FontFamily.medium, fontSize: 11.5, color: 'rgba(255,255,255,0.72)', marginTop: 1 }}>
+            Trim, split, LUT color grade, text cues & WebM/EDL export
+          </Text>
+        </View>
+        <View style={{ backgroundColor: '#D4E3C2', paddingHorizontal: 13, paddingVertical: 8, borderRadius: Radius.pill }}>
+          <Text style={{ fontFamily: FontFamily.bold, fontSize: 12, color: '#0F2A1E' }}>Open</Text>
+        </View>
+      </Pressable>
+
       {/* Weekly Streak & Progress Card */}
       <View
         style={[
@@ -495,6 +524,21 @@ const styles = StyleSheet.create({
   },
   quickTitle: { fontFamily: FontFamily.bold, fontSize: 12 },
   quickSub: { fontFamily: FontFamily.medium, fontSize: 10, marginTop: 1 },
+  studioBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 15,
+    borderRadius: Radius.xl,
+    marginBottom: 14,
+  },
+  studioIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   weekCard: {
     borderRadius: Radius.xl,
     padding: 16,

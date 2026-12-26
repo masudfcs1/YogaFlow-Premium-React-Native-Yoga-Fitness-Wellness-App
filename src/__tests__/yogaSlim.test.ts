@@ -32,6 +32,22 @@ import { INSTRUCTORS } from '@/features/instructors/data/instructors';
 import { WORKOUT_CATEGORIES, WORKOUT_PROGRAMS } from '@/features/explore/data/workouts';
 import { saveSnapshotSync, loadSnapshotSync, clearAllLocalData } from '@/services/storage/localStorage';
 import { resolveInstructorGlbAsset } from '@/features/instructors/glbAssetRegistry';
+import {
+  buildEdlJson,
+  createSampleYogaReelProject,
+  getActiveClipAtTime,
+  getProjectTotalDuration,
+  reorderClips,
+  splitClipAtTime,
+} from '@/features/video-studio/presets';
+import {
+  duplicateVideoProject,
+  initialVideoStudioState,
+  redoVideoEdit,
+  undoVideoEdit,
+  updateActiveProject,
+  videoStudioReducer,
+} from '@/store/slices/videoStudioSlice';
 import type { WorkoutSession } from '@/types/domain';
 
 describe('Yoga Slim Domain Utilities & Engines', () => {
@@ -238,5 +254,40 @@ describe('Yoga Slim Domain Utilities & Engines', () => {
     expect(desc).not.toBeNull();
     expect(desc?.modelUrl).toBe('https://cdn.example.com/maya.glb');
     expect(Object.keys(desc?.animationClips ?? {}).length).toBe(18);
+  });
+
+  test('Pro Video Studio splits, reorders, tracks duration, and exports EDL JSON', () => {
+    const project = createSampleYogaReelProject();
+    const total = getProjectTotalDuration(project);
+    expect(total).toBeCloseTo(25, 1);
+
+    const active = getActiveClipAtTime(project, 8);
+    expect(active.clipIndex).toBe(1);
+
+    const split = splitClipAtTime(project, 3);
+    expect(split.length).toBe(project.clips.length + 1);
+
+    const swapped = reorderClips(project.clips, 0, 1);
+    expect(swapped[0].id).toBe(project.clips[1].id);
+
+    const edl = JSON.parse(buildEdlJson(project));
+    expect(edl.format).toBe('yoga-slim-pro-edl-v1');
+    expect(edl.timeline.length).toBe(project.clips.length);
+  });
+
+  test('Video Studio Redux slice supports undo, redo, and draft duplication', () => {
+    let state = initialVideoStudioState;
+    const origName = state.projects[0].name;
+    state = videoStudioReducer(state, updateActiveProject({ ...state.projects[0], name: 'Edited Reel' }));
+    expect(state.projects[0].name).toBe('Edited Reel');
+
+    state = videoStudioReducer(state, undoVideoEdit());
+    expect(state.projects[0].name).toBe(origName);
+
+    state = videoStudioReducer(state, redoVideoEdit());
+    expect(state.projects[0].name).toBe('Edited Reel');
+
+    state = videoStudioReducer(state, duplicateVideoProject(state.activeProjectId));
+    expect(state.projects.length).toBe(2);
   });
 });

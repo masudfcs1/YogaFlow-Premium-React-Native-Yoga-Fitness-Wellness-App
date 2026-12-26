@@ -5,6 +5,7 @@ import {
   Bell,
   ChevronRight,
   Crown,
+  Film,
   Heart,
   HeartPulse,
   Moon,
@@ -37,6 +38,7 @@ export default function ProfileScreen() {
   const xpInfo = calculateXpLevel(totalXp);
 
   const rows = [
+    { icon: Film, label: 'Pro Video Studio', sub: 'Timeline, LUTs, overlays & export', route: '/video-studio' },
     { icon: Wand2, label: 'Custom Routines', sub: `${customRoutines.length} saved routines`, route: '/routine-builder' },
     { icon: Sparkles, label: 'AI Yoga Coach', sub: 'Personalized chat & flow builder', route: '/ai-coach' },
     { icon: HeartPulse, label: 'Wellness Journal', sub: 'Water, sleep, mood & breathing', route: '/wellness' },

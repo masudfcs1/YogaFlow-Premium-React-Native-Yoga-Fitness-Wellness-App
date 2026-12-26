@@ -5,12 +5,18 @@ import { appReducer, hydrateApp, markPersisted, type AppState } from './slices/a
 import { fitnessReducer, hydrateFitness, type FitnessState } from './slices/fitnessSlice';
 import { hydratePlanner, plannerReducer, type PlannerState } from './slices/plannerSlice';
 import { hydrateSocial, socialReducer, type SocialState } from './slices/socialSlice';
+import {
+  hydrateVideoStudio,
+  videoStudioReducer,
+  type VideoStudioState,
+} from './slices/videoStudioSlice';
 
 export interface PersistedPayload {
   app: AppState;
   planner: PlannerState;
   fitness: FitnessState;
   social: SocialState;
+  videoStudio?: VideoStudioState;
 }
 
 const rootReducer = combineReducers({
@@ -18,6 +24,7 @@ const rootReducer = combineReducers({
   planner: plannerReducer,
   fitness: fitnessReducer,
   social: socialReducer,
+  videoStudio: videoStudioReducer,
   [baseApi.reducerPath]: baseApi.reducer,
 });
 
@@ -34,7 +41,8 @@ const persistenceMiddleware: Middleware = (api) => (next) => (action) => {
     type === hydrateApp.type ||
     type === hydratePlanner.type ||
     type === hydrateFitness.type ||
-    type === hydrateSocial.type
+    type === hydrateSocial.type ||
+    type === hydrateVideoStudio.type
   ) {
     return result;
   }
@@ -47,6 +55,7 @@ const persistenceMiddleware: Middleware = (api) => (next) => (action) => {
       planner: state.planner,
       fitness: state.fitness,
       social: state.social,
+      videoStudio: state.videoStudio,
     };
     const ok = saveSnapshotSync(payload);
     if (ok) {
@@ -77,6 +86,7 @@ export function hydrateStoreSync(): boolean {
     if (snap.data.planner) store.dispatch(hydratePlanner(snap.data.planner));
     if (snap.data.fitness) store.dispatch(hydrateFitness(snap.data.fitness));
     if (snap.data.social) store.dispatch(hydrateSocial(snap.data.social));
+    if (snap.data.videoStudio) store.dispatch(hydrateVideoStudio(snap.data.videoStudio));
     store.dispatch(markPersisted(snap.savedAt));
     return true;
   } finally {
@@ -93,6 +103,7 @@ export async function hydrateStoreAsync(): Promise<boolean> {
     if (snap.data.planner) store.dispatch(hydratePlanner(snap.data.planner));
     if (snap.data.fitness) store.dispatch(hydrateFitness(snap.data.fitness));
     if (snap.data.social) store.dispatch(hydrateSocial(snap.data.social));
+    if (snap.data.videoStudio) store.dispatch(hydrateVideoStudio(snap.data.videoStudio));
     store.dispatch(markPersisted(snap.savedAt));
     return true;
   } finally {
