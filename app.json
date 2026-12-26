@@ -1,18 +1,26 @@
 {
   "expo": {
-    "name": "YogaFlow",
-    "slug": "YogaFlow",
+    "name": "Yoga Slim",
+    "slug": "yoga-slim",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "yogaflow",
+    "scheme": "yogaslim",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yogaslim.app",
+      "icon": "./assets/expo.icon",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Yoga Slim uses audio settings only for workout voice cues and ambient sound playback.",
+        "NSHealthShareUsageDescription": "Yoga Slim optionally reads workout minutes and active energy from Apple Health when you authorize sync.",
+        "NSHealthUpdateUsageDescription": "Yoga Slim optionally saves completed yoga sessions to Apple Health when you authorize sync."
+      }
     },
     "android": {
+      "package": "com.yogaslim.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#EBF1E2",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -20,23 +28,31 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "output": "single",
+      "bundler": "metro",
+      "favicon": "./assets/images/favicon.png",
+      "themeColor": "#163B2A",
+      "backgroundColor": "#F6F7F4"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#F4F7F0",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 88
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-audio",
+      "expo-video",
+      "expo-asset",
+      "expo-sharing",
+      "expo-notifications"
     ],
     "experiments": {
-      "typedRoutes": true,
-      "reactCompiler": true
+      "typedRoutes": true
     }
   }
 }
