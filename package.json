@@ -60,6 +60,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@react-native/jest-preset": "^0.89.1",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
@@ -75,7 +76,9 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "test": "jest",
+    "typecheck": "tsc --noEmit"
   },
   "private": true
 }

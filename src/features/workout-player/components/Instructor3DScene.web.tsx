@@ -19,7 +19,7 @@ export const Instructor3DScene: React.FC<Instructor3DViewProps> = ({
   paused,
   height = 360,
 }) => {
-  const containerRef = React.useRef<View | null>(null);
+  const containerRef = React.useRef<unknown>(null);
   const [fallback, setFallback] = React.useState(false);
   const handleRef = React.useRef<Instructor3DHandle | null>(null);
   const propsRef = React.useRef({ poseId, cameraAngle, speed, paused });
@@ -143,7 +143,7 @@ export const Instructor3DScene: React.FC<Instructor3DViewProps> = ({
 
   return (
     <View style={[styles.wrap, { height }]}>
-      <View ref={containerRef} style={StyleSheet.absoluteFill} />
+      <View ref={containerRef as never} style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={styles.dragHint}>
         <Text style={styles.dragText}>Drag to rotate 3D · {cameraAngle.toUpperCase()}</Text>
       </View>

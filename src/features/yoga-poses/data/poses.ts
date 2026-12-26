@@ -305,9 +305,7 @@ export const YOGA_POSES: YogaPose[] = [
     modifications: 'Keep elbows slightly bent in Baby Cobra for gentle spinal extension.',
     voicePrompt: 'Inhale and glide up into Cobra Pose. Broaden your chest and keep shoulders relaxed.',
     recommendedAngle: 'side',
-    categoryTags: ['back_pain', 'better_posture' as never, 'morning', 'hatha'].filter(
-      (x) => x !== 'better_posture'
-    ),
+    categoryTags: ['back_pain', 'morning', 'hatha'],
     glbAnimationClip: 'pose_cobra',
     thumbnailBg: 'cream',
     rig: {

@@ -1,6 +1,8 @@
 import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import type { Tabs } from 'expo-router';
+
+type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { BarChart3, CalendarDays, Compass, User } from 'lucide-react-native';
@@ -30,10 +32,15 @@ const LotusIcon: React.FC<{ color: string; size?: number }> = ({ color, size = 2
   </Svg>
 );
 
-export const FloatingTabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
+export const FloatingTabBar: React.FC<TabBarProps> = ({
+  state,
+  emitter,
+  navigateToTab,
+  insets,
+}) => {
   const theme = useAppTheme();
-  const insets = useSafeAreaInsets();
-  const bottomPad = Math.max(insets.bottom, 12);
+  const safeInsets = useSafeAreaInsets();
+  const bottomPad = Math.max(insets?.bottom ?? safeInsets.bottom, 12);
 
   const meta: Record<string, { label: string }> = {
     index: { label: 'Home' },
@@ -69,13 +76,13 @@ export const FloatingTabBar: React.FC<BottomTabBarProps> = ({ state, navigation 
           const iconColor = isFocused ? theme.colors.tabActiveIcon : theme.colors.tabInactiveIcon;
 
           const onPress = () => {
-            const event = navigation.emit({
+            const event = emitter.emit({
               type: 'tabPress',
               target: route.key,
               canPreventDefault: true,
             });
             if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name);
+              navigateToTab(route.key);
             }
           };
 

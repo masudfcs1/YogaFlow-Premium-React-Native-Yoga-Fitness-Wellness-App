@@ -98,7 +98,9 @@ export default function NotificationsScreen() {
             </View>
             <Switch
               value={Boolean(prefs[item.key])}
-              onValueChange={(val) => dispatch(updateNotificationPrefs({ [item.key]: val }))}
+              onValueChange={(val) => {
+                dispatch(updateNotificationPrefs({ [item.key]: val }));
+              }}
               trackColor={{ false: theme.colors.borderStrong, true: theme.colors.primary }}
               thumbColor="#FFFFFF"
             />

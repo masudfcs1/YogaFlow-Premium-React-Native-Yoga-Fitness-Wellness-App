@@ -29,7 +29,7 @@ export default function AiCoachScreen() {
   const messages = useAppSelector((s) => s.social.aiMessages);
 
   const [input, setInput] = React.useState('');
-  const scrollRef = React.useRef<ScrollView | null>(null);
+  const scrollRef = React.useRef<React.ComponentRef<typeof ScrollView> | null>(null);
 
   const sendPrompt = (text: string) => {
     const clean = text.trim();

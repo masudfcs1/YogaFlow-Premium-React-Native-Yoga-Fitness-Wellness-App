@@ -170,9 +170,9 @@ export default function SettingsScreen() {
           <Text style={[styles.switchLbl, { color: theme.colors.text }]}>Public profile</Text>
           <Switch
             value={user.privacy.publicProfile}
-            onValueChange={(v) =>
-              dispatch(updateUserProfile({ privacy: { ...user.privacy, publicProfile: v } }))
-            }
+            onValueChange={(v) => {
+              dispatch(updateUserProfile({ privacy: { ...user.privacy, publicProfile: v } }));
+            }}
             trackColor={{ false: theme.colors.borderStrong, true: theme.colors.primary }}
           />
         </View>
@@ -180,9 +180,9 @@ export default function SettingsScreen() {
           <Text style={[styles.switchLbl, { color: theme.colors.text }]}>Share workout activity</Text>
           <Switch
             value={user.privacy.shareWorkoutActivity}
-            onValueChange={(v) =>
-              dispatch(updateUserProfile({ privacy: { ...user.privacy, shareWorkoutActivity: v } }))
-            }
+            onValueChange={(v) => {
+              dispatch(updateUserProfile({ privacy: { ...user.privacy, shareWorkoutActivity: v } }));
+            }}
             trackColor={{ false: theme.colors.borderStrong, true: theme.colors.primary }}
           />
         </View>
@@ -190,7 +190,9 @@ export default function SettingsScreen() {
           <Text style={[styles.switchLbl, { color: theme.colors.text }]}>Simulate offline mode</Text>
           <Switch
             value={offlineSimulated}
-            onValueChange={(v) => dispatch(setOfflineSimulated(v))}
+            onValueChange={(v) => {
+              dispatch(setOfflineSimulated(v));
+            }}
             trackColor={{ false: theme.colors.borderStrong, true: theme.colors.accentAmber }}
           />
         </View>
