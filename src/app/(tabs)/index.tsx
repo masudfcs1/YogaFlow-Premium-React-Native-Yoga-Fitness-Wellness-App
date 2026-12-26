@@ -15,6 +15,7 @@ import {
   Users,
   Wand2,
 } from 'lucide-react-native';
+import { BrandLogo } from '@/components/common/BrandLogo';
 import {
   AppScreen,
   IconCircleButton,
@@ -90,25 +91,28 @@ export default function HomeScreen() {
   return (
     <AppScreen padBottomTab>
       {/* Top Header matching Yoga Slim screenshot */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4, marginBottom: 2 }}>
+        <BrandLogo size="sm" />
+        <Text
+          style={{
+            fontFamily: FontFamily.semiBold,
+            fontSize: 11,
+            letterSpacing: 0.7,
+            color: theme.colors.textMuted,
+          }}
+        >
+          {formatHeaderDate()}
+        </Text>
+      </View>
+
       <View style={styles.topHeader}>
         <View style={{ flex: 1 }}>
-          <Text
-            style={{
-              fontFamily: FontFamily.semiBold,
-              fontSize: 12,
-              letterSpacing: 0.7,
-              color: theme.colors.textMuted,
-            }}
-          >
-            {formatHeaderDate()}
-          </Text>
           <Text
             style={{
               fontFamily: FontFamily.extraBold,
               fontSize: 28,
               color: theme.colors.text,
               letterSpacing: -0.7,
-              marginTop: 2,
             }}
           >
             {t(lang, 'summaryTitle')}

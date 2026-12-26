@@ -16,6 +16,7 @@ import {
   useFonts,
 } from '@expo-google-fonts/plus-jakarta-sans';
 import '../global.css';
+import { BrandMark } from '@/components/common/BrandLogo';
 import { ErrorBoundary } from '@/components/common/CommonUI';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { hydrateStoreAsync, store } from '@/store';
@@ -87,8 +88,9 @@ export default function RootLayout() {
 
   if (!fontsLoaded && !fontError) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#F4F7F0', alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color="#163B2A" size="large" />
+      <View style={{ flex: 1, backgroundColor: '#F4F7F0', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
+        <BrandMark size={76} variant="forest" />
+        <ActivityIndicator color="#163B2A" size="small" />
       </View>
     );
   }

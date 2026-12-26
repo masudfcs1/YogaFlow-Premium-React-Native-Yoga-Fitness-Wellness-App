@@ -15,6 +15,7 @@ import {
   Users,
   Wand2,
 } from 'lucide-react-native';
+import { BrandLogo } from '@/components/common/BrandLogo';
 import { AppScreen, MetricBadge, SafeAvatar } from '@/components/common/CommonUI';
 import { useAppSelector } from '@/hooks/useAppStore';
 import { useAppTheme } from '@/hooks/useAppTheme';
@@ -190,13 +191,16 @@ export default function ProfileScreen() {
         })}
       </View>
 
-      {/* Quick Theme & Saved Indicator */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 14 }}>
-        <Heart size={12} color={theme.colors.primary} />
-        <Moon size={12} color={theme.colors.textMuted} />
-        <Text style={{ fontFamily: FontFamily.medium, fontSize: 11, color: theme.colors.textMuted }}>
-          Storage: {getActiveStorageEngine()} {lastPersisted ? '· Auto-saved' : ''}
-        </Text>
+      {/* Quick Theme & Brand Footer */}
+      <View style={{ alignItems: 'center', marginTop: 18, gap: 6 }}>
+        <BrandLogo size="sm" showTagline />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Heart size={11} color={theme.colors.primary} />
+          <Moon size={11} color={theme.colors.textMuted} />
+          <Text style={{ fontFamily: FontFamily.medium, fontSize: 11, color: theme.colors.textMuted }}>
+            v1.0.0 · {getActiveStorageEngine()} {lastPersisted ? '· Auto-saved' : ''}
+          </Text>
+        </View>
       </View>
     </AppScreen>
   );

@@ -2,6 +2,10 @@
 
 <div align="center">
 
+<img src="./docs/media/yogaflow-logo-mark.png" width="96" alt="YogaFlow App Icon" />
+
+![YogaFlow Logo Lockup](./docs/media/yogaflow-logo-lockup.png)
+
 ![YogaFlow Pro Studio Hero Banner](./docs/media/yogaflow-hero-banner.png)
 
 **Cross-Platform React Native Yoga, 3D Pose Instruction, Daily Analytics, AI Coaching & Multi-Track Pro Video Editing Suite**
@@ -14,7 +18,7 @@
 [![Tests](https://img.shields.io/badge/Jest-15%2F15%20Passing-5E7C4B?style=for-the-badge&logo=jest&logoColor=white)](./src/__tests__/yogaSlim.test.ts)
 [![Expo Doctor](https://img.shields.io/badge/Expo%20Doctor-20%2F20-1E4631?style=for-the-badge)](./package.json)
 
-[Watch Showcase Video](#-feature-showcase-video) • [Screenshot Gallery](#-full-app-screenshot-gallery) • [Pro Video Studio](#-pro-video-editing-studio) • [Architecture](#-architecture) • [Getting Started](#-getting-started) • [Docs](#-documentation-suite)
+[Brand Identity](#-brand-identity--app-icons) • [Watch Showcase Video](#-feature-showcase-video) • [Screenshot Gallery](#-full-app-screenshot-gallery) • [Pro Video Studio](#-pro-video-editing-studio) • [Architecture](#-architecture) • [Docs](#-documentation-suite)
 
 </div>
 
@@ -43,6 +47,23 @@
 **YogaFlow (Yoga Slim)** is a production-structured cross-platform mobile and web wellness application crafted for **iOS, Android, and Web** with **Expo SDK 58**, **Expo Router**, **TypeScript strict mode**, **NativeWind / Tailwind CSS**, **Reanimated**, **React Native SVG**, **Redux Toolkit + RTK Query**, **TanStack Query**, **React Hook Form + Zod**, and **Three.js / Expo GL**.
 
 The visual identity uses a minimalist wellness palette — soft alabaster (`#F6F7F4`), deep forest green (`#163B2A`), sage olive (`#5E7C4B`), soft lime (`#D4E3C2`), and warm cream (`#F2EDE4`) — paired with **Light, Dark, and System** themes, **`Plus Jakarta Sans`** typography, tabular numeric timers, and a custom floating pill 5-tab bar featuring a lotus SVG emblem.
+
+---
+
+## Brand Identity & App Icons
+
+Custom sculpted lotus-breath brand emblem generated natively across iOS App Store (`1024×1024`), Android Adaptive & Monochrome (`512×512`), Launch Splash (`512×512`), Web Favicon (`64×64`), and reusable React Native SVG components (`src/components/common/BrandLogo.tsx`).
+
+![YogaFlow Brand Identity & App Icons Sheet](./docs/media/yogaflow-app-icon-sheet.png)
+
+| Asset | Path | Spec |
+| :--- | :--- | :--- |
+| **App Store Icon** | [`assets/images/icon.png`](./assets/images/icon.png) | `1024 × 1024` PNG (Deep Forest `#163B2A`) |
+| **Splash Emblem** | [`assets/images/splash-icon.png`](./assets/images/splash-icon.png) | `512 × 512` PNG |
+| **Android Adaptive FG** | [`assets/images/android-icon-foreground.png`](./assets/images/android-icon-foreground.png) | `512 × 512` PNG |
+| **Android Monochrome** | [`assets/images/android-icon-monochrome.png`](./assets/images/android-icon-monochrome.png) | `512 × 512` PNG |
+| **Web Favicon** | [`assets/images/favicon.png`](./assets/images/favicon.png) | `64 × 64` PNG |
+| **In-App Logo Component** | [`src/components/common/BrandLogo.tsx`](./src/components/common/BrandLogo.tsx) | `BrandMark` & `BrandLogo` (`forest`/`lime`/`light`/`mono`) |
 
 ---
 
@@ -88,6 +109,10 @@ The visual identity uses a minimalist wellness palette — soft alabaster (`#F6F
 | Routine Builder | Community Feed | Profile | Settings & Data |
 | :---: | :---: | :---: | :---: |
 | ![Routine Builder](./docs/media/15-routine-builder.png) | ![Community](./docs/media/14-community.png) | ![Profile](./docs/media/12-profile.png) | ![Settings](./docs/media/16-settings.png) |
+
+| Branded Onboarding | Branded Sign-In |
+| :---: | :---: |
+| ![Onboarding](./docs/media/17-onboarding.png) | ![Login](./docs/media/18-login.png) |
 
 ---
 

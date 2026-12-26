@@ -41,6 +41,7 @@ import {
   Undo2,
   Upload,
 } from 'lucide-react-native';
+import { BrandMark } from '@/components/common/BrandLogo';
 import { YogaPoseIllustration } from '@/components/yoga/YogaPoseIllustration';
 import { WORKOUT_BY_ID } from '@/features/explore/data/workouts';
 import { YOGA_POSES } from '@/features/yoga-poses/data/poses';
@@ -440,7 +441,8 @@ export default function VideoStudioScreen() {
             <ChevronLeft size={20} color={TXT} />
           </Pressable>
           <Pressable onPress={() => setShowDrafts(true)} style={styles.projectPill}>
-            <FolderOpen size={13} color={LIME} />
+            <BrandMark size={18} variant="lime" />
+            <FolderOpen size={12} color={LIME} />
             <Text numberOfLines={1} style={styles.projectTitle}>
               {project.name}
             </Text>

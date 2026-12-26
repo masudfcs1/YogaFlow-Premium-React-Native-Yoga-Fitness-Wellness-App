@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
+import { BrandLogo } from '@/components/common/BrandLogo';
 import { AppHeader, AppScreen, PillButton } from '@/components/common/CommonUI';
 import { FormInput } from '@/components/forms/FormControls';
 import { loginSchema, type LoginFormValues } from '@/features/auth/schemas';
@@ -61,6 +62,7 @@ export default function LoginScreen() {
     <AppScreen>
       <AppHeader title="Welcome Back" />
       <View style={{ marginTop: 12 }}>
+        <BrandLogo size="lg" showTagline style={{ marginBottom: 18 }} />
         <Text style={{ fontFamily: FontFamily.extraBold, fontSize: 28, color: theme.colors.text, letterSpacing: -0.6 }}>
           Sign in to Yoga Slim
         </Text>

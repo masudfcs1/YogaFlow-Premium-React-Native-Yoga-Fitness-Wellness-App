@@ -1,8 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { ArrowRight } from 'lucide-react-native';
+import { BrandLogo } from '@/components/common/BrandLogo';
 import { AppScreen, PillButton } from '@/components/common/CommonUI';
 import { BotanicalBackdrop } from '@/components/animations/WellnessMotion';
 import { YogaPoseIllustration } from '@/components/yoga/YogaPoseIllustration';
@@ -51,9 +51,7 @@ export default function OnboardingScreen() {
       <BotanicalBackdrop intensity="hero" />
       <View style={styles.container}>
         <View style={styles.topRow}>
-          <Text style={{ fontFamily: FontFamily.bold, fontSize: 13, color: theme.colors.primaryDark, letterSpacing: 1.4 }}>
-            {slide.tag}
-          </Text>
+          <BrandLogo size="sm" />
           <Pressable onPress={() => router.replace('/(tabs)')} hitSlop={8}>
             <Text style={{ fontFamily: FontFamily.semiBold, fontSize: 14, color: theme.colors.textSecondary }}>
               Skip
@@ -61,7 +59,7 @@ export default function OnboardingScreen() {
           </Pressable>
         </View>
 
-        <Animated.View key={index} entering={FadeIn.duration(360)} exiting={FadeOut.duration(200)} style={styles.heroWrap}>
+        <View key={index} style={styles.heroWrap}>
           <YogaPoseIllustration
             poseId={slide.poseId}
             instructorId={slide.inst}
@@ -71,7 +69,7 @@ export default function OnboardingScreen() {
             showMat
             blobColor={theme.colors.blobLight}
           />
-        </Animated.View>
+        </View>
 
         <View
           style={[
